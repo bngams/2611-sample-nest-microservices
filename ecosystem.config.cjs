@@ -22,7 +22,7 @@ const nest = './node_modules/.bin/nest';
 // process with `hopla-` and put them in the `hopla` namespace so start/stop/logs
 // can target only this repo (e.g. `pm2 delete hopla`, `pm2 logs hopla`).
 const NAMESPACE = 'hopla';
-const APPS = ['gateway', 'pricing', 'rides'];
+const APPS = ['gateway', 'pricing', 'rides', 'invoicing'];
 
 function devApp(name) {
   return {
@@ -48,7 +48,9 @@ function prodApp(name) {
       NODE_ENV: 'production',
       // gateway is the only HTTP app; pricing/rides read their TCP ports from
       // @hopla/contracts PORTS (overridable via PRICING_PORT / RIDES_PORT).
-      ...(name === 'gateway' ? { PORT: process.env.PORT ?? '3000' } : {}),
+      // Default matches PORTS.gateway (28700) to avoid clashing with other
+      // local apps squatting on 3000.
+      ...(name === 'gateway' ? { PORT: process.env.PORT ?? '28700' } : {}),
     },
   };
 }

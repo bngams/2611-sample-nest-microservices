@@ -1,33 +1,18 @@
+// The Gateway is the single HTTP entry point. Its root module just assembles the
+// per-domain controllers/services and the client wiring. Each concern lives in
+// its own file (SOLID): clients.module (transport), {rides,pricing}.controller
+// (HTTP surface), {rides,pricing}.service (use cases).
+
 import { Module } from '@nestjs/common';
-import { ClientsModule, Transport } from '@nestjs/microservices';
-import { PORTS } from '@hopla/contracts';
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
+import { GatewayClientsModule } from './clients.module.js';
+import { RidesController } from './rides.controller.js';
+import { RidesService } from './rides.service.js';
+import { PricingController } from './pricing.controller.js';
+import { PricingService } from './pricing.service.js';
 
 @Module({
-  imports: [
-    // service declaration for the Gateway application
-    // register PRICING and RIDES microservices
-    ClientsModule.register([
-      {
-        name: 'PRICING_SERVICE',
-        transport: Transport.TCP,
-        options: {
-          host: process.env.PRICING_HOST ?? '127.0.0.1',
-          port: Number(process.env.PRICING_PORT ?? PORTS.pricing),
-        },
-      },
-      {
-        name: 'RIDES_SERVICE',
-        transport: Transport.TCP,
-        options: {
-          host: process.env.RIDES_HOST ?? '127.0.0.1',
-          port: Number(process.env.RIDES_PORT ?? PORTS.rides),
-        },
-      },
-    ]),
-  ],
-  controllers: [AppController],
-  providers: [AppService],
+  imports: [GatewayClientsModule],
+  controllers: [RidesController, PricingController],
+  providers: [RidesService, PricingService],
 })
 export class AppModule {}

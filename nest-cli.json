@@ -28,6 +28,15 @@
         "tsConfigPath": "apps/gateway/tsconfig.app.json"
       }
     },
+    "invoicing": {
+      "type": "application",
+      "root": "apps/invoicing",
+      "entryFile": "main",
+      "sourceRoot": "apps/invoicing/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/invoicing/tsconfig.app.json"
+      }
+    },
     "pricing": {
       "type": "application",
       "root": "apps/pricing",

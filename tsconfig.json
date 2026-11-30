@@ -43,6 +43,9 @@
       "path": "./apps/pricing/tsconfig.app.json"
     },
     {
+      "path": "./apps/invoicing/tsconfig.app.json"
+    },
+    {
       "path": "./tsconfig.spec.json"
     }
   ]

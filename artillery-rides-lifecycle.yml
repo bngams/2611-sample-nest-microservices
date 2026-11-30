@@ -1,0 +1,45 @@
+# Stress the RabbitMQ invoicing queue via the full ride lifecycle.
+#
+# Each scenario iteration:
+#   1. POST /rides            -> ride created, 1 message emitted on invoicing.commands
+#   2. GET  /rides/:id/complete -> ride closed, 1 more message emitted
+#
+# So arrivalRate = N  =>  N rides created/sec AND N rides closed/sec
+#                    =>  ~2 * N RabbitMQ messages/sec landing on the queue.
+#
+# Run:   npx artillery run artillery-rides-lifecycle.yml
+# Watch: RabbitMQ UI http://localhost:28721 (hopla/hopla) -> Queues -> invoicing.commands
+config:
+  target: "http://localhost:28700"
+  phases:
+    - name: warmup
+      duration: 10
+      arrivalRate: 5          # 5 rides/sec -> ~10 msg/sec
+    - name: ramp-to-close-rate
+      duration: 20
+      arrivalRate: 5
+      rampTo: 50              # ramp 5 -> 50 rides/sec
+    - name: sustained-close-burst
+      duration: 30
+      arrivalRate: 50         # 50 closes/sec -> ~100 RMQ msg/sec
+  # Flip `sustained-close-burst` arrivalRate to raise/lower the close rate (the "X req/sec").
+  payload: []
+  processor: "./artillery-rides.processor.cjs"
+
+scenarios:
+  - name: create-then-close-ride
+    flow:
+      - function: "buildRide"
+      - post:
+          url: "/rides"
+          json:
+            riderId: "{{ riderId }}"
+            pickup: "{{ pickup }}"
+            dropoff: "{{ dropoff }}"
+            distanceKm: "{{ distanceKm }}"
+          capture:
+            - json: "$.id"
+              as: "rideId"
+      # Close it right away, in the same short window -> back-to-back RMQ emits.
+      - get:
+          url: "/rides/{{ rideId }}/complete"

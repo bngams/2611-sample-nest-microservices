@@ -21,4 +21,11 @@ export class RidesController {
     console.log('Received ride lookup for id:', id);
     return this.ridesService.findOne(id);
   }
+
+  // Complete an existing ride by id.
+  @MessagePattern(RIDES.complete)
+  complete(@Payload() id: string): Ride {
+    console.log('Received ride complete for id:', id);
+    return this.ridesService.complete(id);
+  }
 }

@@ -4,6 +4,7 @@
     "dev:gateway": { "cache": false, "persistent": true },
     "dev:pricing": { "cache": false, "persistent": true },
     "dev:rides": { "cache": false, "persistent": true },
+    "dev:invoicing": { "cache": false, "persistent": true },
     "build:all": { "outputs": ["dist/**"] }
   }
 }
