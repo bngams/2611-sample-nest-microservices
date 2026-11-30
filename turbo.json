@@ -1,0 +1,9 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "tasks": {
+    "dev:gateway": { "cache": false, "persistent": true },
+    "dev:pricing": { "cache": false, "persistent": true },
+    "dev:rides": { "cache": false, "persistent": true },
+    "build:all": { "outputs": ["dist/**"] }
+  }
+}
